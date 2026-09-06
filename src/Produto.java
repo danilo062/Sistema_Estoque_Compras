@@ -45,11 +45,10 @@ public class Produto {
 
     @Override
     public String toString() {
-        return "Produto{" +
-                "id=" + id +
-                ", nome='" + nome + '\'' +
-                ", quantidade=" + quantidade +
-                ", preco=" + preco +
-                '}';
+        return String.format("[ID: %03d] | %-20s | Preço: R$ %8.2f | Qtd: %4d UN",
+                this.id,
+                this.nome,
+                this.preco,
+                this.quantidade);
     }
 }

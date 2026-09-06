@@ -41,17 +41,13 @@ public class Main {
                 System.out.println("Erro: o nome do produto não pode ser vazio");
                 return;
             }
-            boolean existe = false;
             for (Produto produto : produtos) {
                 if(produto.getNome().equals(nome)){
-                    existe = true;
-                    break;
+                    System.out.println("Produto já existente, tente novamente.");
+                    return;
                 }
             }
-            if(existe){
-                System.out.println("Erro: Produto já existente, tente novamente");
-                return;
-            }
+
             System.out.println("Informe o preço do produto: ");
             double preco = sc.nextDouble();
 
@@ -73,9 +69,116 @@ public class Main {
         }
     }
     public static void listarProdutos(){
+        if (produtoId.isEmpty()){
+            System.out.println("Nenhum produto cadastrado!");
+            return;
+        }
+        for (Produto p : produtos) {
+            System.out.println(p.toString());
+        }
     }
     private static void atualizarProduto(Scanner sc) {
+        int id;
+        Produto p = null;
+
+            try{
+                System.out.println("Digite o ID do produto: ");
+                id = sc.nextInt();
+                sc.nextLine();
+
+                p = produtoId.get(id);
+
+                if (p == null) {
+                    System.out.println("Produto não existente, tente novamente");
+                    return;
+                }
+            }catch (InputMismatchException e){
+                System.out.println("Por favor, digite apenas números inteiros para o menu.");
+                sc.nextLine();
+            }
+            int opcao = -1;
+            while (opcao != 0) {
+                menuAtualizar();
+                try {
+                    opcao = sc.nextInt();
+                    sc.nextLine();
+                } catch (InputMismatchException e) {
+                    System.out.println("Por favor, digite apenas números inteiros para o menu.");
+                    sc.nextLine();
+                    continue;
+                }
+
+                switch (opcao){
+                    case 0 -> System.out.println("Voltando ao menu principal...");
+                    case 1 -> alterarNome(p,sc);
+                    case 2 -> alterarQtd(p,sc);
+                    case 3 -> alterarPreco(p,sc);
+                    default -> System.out.println("Opção inválida, tente novamente.");
+                }
+        }
+
     }
+
+    private static void alterarPreco(Produto p,Scanner sc) {
+        double preco;
+        try{
+            System.out.println("Digite o novo valor do produto: ");
+            preco = sc.nextDouble();
+            sc.nextLine();
+            if (preco <= 0) {
+                System.out.println("Preço inválido, tente novamente.");
+                return;
+            }
+            p.setPreco(preco);
+            System.out.println("Produto alterado com sucesso! Preço atualizado: R$ " + p.getPreco());
+        }catch (InputMismatchException e){
+            System.out.println("Por favor, digite apenas números inteiros para o menu.");
+            sc.nextLine();
+        }
+    }
+
+    private static void alterarQtd(Produto p,Scanner sc ){
+        int qtd;
+        try{
+            System.out.println("Digite a nova quantidade de estoque: ");
+            qtd = sc.nextInt();
+            sc.nextLine();
+            if (qtd <= 0) {
+                System.out.println("Quantidade inválida, tente novamente.");
+                return;
+            }
+            p.setQuantidade(qtd);
+            System.out.println("Produto alterado com sucesso! Estoque atual: " + p.getQuantidade());
+        }catch (InputMismatchException e){
+            System.out.println("Por favor, digite apenas números inteiros para o menu.");
+            sc.nextLine();
+        }
+    }
+
+    private static void alterarNome(Produto p,Scanner sc) {
+        String nome;
+        try{
+            System.out.println("Digite o novo nome do produto: ");
+            nome = sc.nextLine();
+            if (nome.isEmpty()) {
+                System.out.println("Nome inválido, tente novamente.");
+                return;
+            }
+
+            for (Produto produto : produtos) {
+                if(produto.getNome().equals(nome)){
+                    System.out.println("Produto já existente, tente novamente.");
+                    return;
+                }
+            }
+            p.setNome(nome);
+            System.out.println("Produto alterado com sucesso! Nome atualizado: " + p.getNome());
+        }catch (InputMismatchException e){
+            System.out.println("Por favor, digite apenas números inteiros para o menu.");
+            sc.nextLine();
+        }
+    }
+
     private static void estoqueBaixo() {
     }
 
@@ -86,6 +189,15 @@ public class Main {
     }
 
     private static void entradaSaida() {
+    }
+    public  static void menuAtualizar(){
+        System.out.println("=================");
+        System.out.println("=== Modificar ===");
+        System.out.println("=================");
+        System.out.println("(1) Alterar nome");
+        System.out.println("(2) Alterar quantidade");
+        System.out.println("(3) Alterar preço");
+        System.out.println("(0) Voltar ao menu principal");
     }
     public static void exibirMenu(){
         System.out.println("=======================");
