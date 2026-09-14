@@ -24,7 +24,7 @@ public class Main {
                 case 1 -> cadastrarProduto(sc);
                 case 2 -> listarProdutos();
                 case 3 -> atualizarProduto(sc);
-                case 4 -> removerProduto();
+                case 4 -> removerProduto(sc);
                 case 5 -> entradaSaida();
                 case 6 -> consultarEstoque();
                 case 7 -> estoqueBaixo();
@@ -70,7 +70,7 @@ public class Main {
     }
     public static void listarProdutos(){
         if (produtoId.isEmpty()){
-            System.out.println("Nenhum produto cadastrado!");
+            System.out.println("Nenhum produto cadastrado, tente novamente");
             return;
         }
         for (Produto p : produtos) {
@@ -79,7 +79,7 @@ public class Main {
     }
     private static void atualizarProduto(Scanner sc) {
         int id;
-        Produto p = null;
+        Produto p;
 
             try{
                 System.out.println("Digite o ID do produto: ");
@@ -95,10 +95,11 @@ public class Main {
             }catch (InputMismatchException e){
                 System.out.println("Por favor, digite apenas números inteiros para o menu.");
                 sc.nextLine();
+                return;
             }
             int opcao = -1;
             while (opcao != 0) {
-                menuAtualizar();
+                menuAtualizar(p);
                 try {
                     opcao = sc.nextInt();
                     sc.nextLine();
@@ -180,19 +181,73 @@ public class Main {
     }
 
     private static void estoqueBaixo() {
+        if(produtoId.isEmpty()){
+            System.out.println("Nenhum produto cadastrado, tente novamente.");
+            return;
+        }
+        boolean encontrou = false;
+        for(Produto p : produtos){
+            if (p.getQuantidade() <= 5){
+                System.out.println(p);
+                encontrou = true;
+            }
+        }
+        if (!encontrou) {
+            System.out.println("Nenhum produto está com estoque baixo no momento.");
+        }
     }
 
     private static void consultarEstoque() {
     }
 
-    private static void removerProduto() {
+    private static void removerProduto(Scanner sc) {
+        if(produtoId.isEmpty()){
+            System.out.println("Nenhum produto cadastrado, tente novamente.");
+            return;
+        }
+
+        try{
+            listarProdutos();
+
+            System.out.println("Digite o ID do produto que deseja remover: ");
+            int idBusca = sc.nextInt();
+            sc.nextLine();
+
+            Produto p = produtoId.get(idBusca);
+
+            if(p == null){
+                System.out.println("Erro: Produto com ID " + idBusca + " não encontrado!");
+                return;
+            }
+
+            System.out.println("Tem certeza que deseja excluir " + produtoId.get(idBusca));
+            System.out.println(p);
+            System.out.println("(1) Sim | (2) Não");
+
+            int opcao = sc.nextInt();
+            sc.nextLine();
+
+            if (opcao == 1) {
+
+                produtos.remove(p);
+                produtoId.remove(idBusca);
+                System.out.println("Produto removido com sucesso!");
+            } else if (opcao == 2) {
+                System.out.println("Operação cancelada.");
+            } else {
+                System.out.println("Opção inválida, tente novamente.");
+            }
+        }catch (InputMismatchException e){
+            System.out.println("Por favor, digite apenas números inteiros.");
+            sc.nextLine();
+        }
     }
 
     private static void entradaSaida() {
     }
-    public  static void menuAtualizar(){
+    public  static void menuAtualizar(Produto p){
         System.out.println("=================");
-        System.out.println("=== Modificar ===");
+        System.out.println("=== Modificar " + p.getNome() + " ===");
         System.out.println("=================");
         System.out.println("(1) Alterar nome");
         System.out.println("(2) Alterar quantidade");
