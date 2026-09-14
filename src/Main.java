@@ -25,8 +25,8 @@ public class Main {
                 case 2 -> listarProdutos();
                 case 3 -> atualizarProduto(sc);
                 case 4 -> removerProduto(sc);
-                case 5 -> entradaSaida();
-                case 6 -> consultarEstoque();
+                case 5 -> entradaSaida(sc);
+                case 6 -> consultarEstoque(sc);
                 case 7 -> estoqueBaixo();
                 default -> System.out.println("opção inválida, tente novamente.");
             }
@@ -50,6 +50,7 @@ public class Main {
 
             System.out.println("Informe o preço do produto: ");
             double preco = sc.nextDouble();
+            sc.nextLine();
 
             System.out.println("Informe a quantidade do produto: ");
             int qtd = sc.nextInt();
@@ -167,7 +168,7 @@ public class Main {
             }
 
             for (Produto produto : produtos) {
-                if(produto.getNome().equals(nome)){
+                if(produto.getId() != p.getId() && produto.getNome().equalsIgnoreCase(nome)){
                     System.out.println("Produto já existente, tente novamente.");
                     return;
                 }
@@ -197,7 +198,37 @@ public class Main {
         }
     }
 
-    private static void consultarEstoque() {
+    private static void consultarEstoque(Scanner sc) {
+        if(produtoId.isEmpty()){
+            System.out.println("Nenhum produto cadastrado, tente novamente.");
+            return;
+        }
+
+        try{
+            System.out.println("Digite o ID do produto que deseja consultar: ");
+            int idBusca = sc.nextInt();
+            sc.nextLine();
+
+            Produto p =  produtoId.get(idBusca);
+
+            if(p == null){
+                System.out.println("Erro: Produto com ID " + idBusca + " não encontrado!");
+                return;
+            }
+            System.out.println(p);
+
+            if(p.getQuantidade() <= 5){
+                System.out.println("STATUS: [ ALERTA: ESTOQUE BAIXO ]");
+            }else{
+                System.out.println("STATUS: [ NORMAL ]");
+            }
+
+        }catch (InputMismatchException e){
+            System.out.println("Por favor, digite apenas números inteiros.");
+            sc.nextLine();
+        }
+
+
     }
 
     private static void removerProduto(Scanner sc) {
@@ -220,8 +251,7 @@ public class Main {
                 return;
             }
 
-            System.out.println("Tem certeza que deseja excluir " + produtoId.get(idBusca));
-            System.out.println(p);
+            System.out.println("Tem certeza que deseja excluir " + p.getNome());
             System.out.println("(1) Sim | (2) Não");
 
             int opcao = sc.nextInt();
@@ -243,7 +273,67 @@ public class Main {
         }
     }
 
-    private static void entradaSaida() {
+    private static void entradaSaida(Scanner sc) {
+        if (produtoId.isEmpty()) {
+            System.out.println("Nenhum produto cadastrado, tente novamente.");
+            return;
+        }
+
+        try {
+            System.out.println("Digite o ID do produto: ");
+            int idBusca = sc.nextInt();
+            sc.nextLine();
+
+            Produto p = produtoId.get(idBusca);
+
+            if (p == null) {
+                System.out.println("Erro: Produto com ID " + idBusca + " não encontrado!");
+                return;
+            }
+
+            System.out.println("Produto selecionado: " + p.getNome() + " | Estoque atual: " + p.getQuantidade());
+            System.out.println("(1) Dar Entrada (Adicionar)");
+            System.out.println("(2) Dar Saída (Remover)");
+            System.out.println("(0) Cancelar");
+
+            int opcao = sc.nextInt();
+            sc.nextLine();
+
+            if (opcao == 0) {
+                System.out.println("Operação cancelada.");
+                return;
+            }
+            if (opcao != 1 && opcao != 2) {
+                System.out.println("Opção inválida, tente novamente.");
+                return;
+            }
+
+            System.out.println("Digite a quantidade: ");
+            int qtd = sc.nextInt();
+            sc.nextLine();
+
+            if (qtd <= 0) {
+                System.out.println("Quantidade inválida! Apenas valores positivos são permitidos.");
+                return;
+            }
+            if (opcao == 1) {
+                p.setQuantidade(p.getQuantidade() + qtd);
+                System.out.println("Entrada realizada com sucesso! Novo estoque: " + p.getQuantidade());
+                return;
+            }
+
+            if (qtd > p.getQuantidade()) {
+                System.out.println("Erro: Estoque insuficiente! Estoque atual: " + p.getQuantidade());
+                return;
+            }
+
+            p.setQuantidade(p.getQuantidade() - qtd);
+            System.out.println("Saída realizada com sucesso! Novo estoque: " + p.getQuantidade());
+
+        } catch (InputMismatchException e) {
+            System.out.println("Por favor, digite apenas números inteiros.");
+            sc.nextLine();
+        }
     }
     public  static void menuAtualizar(Produto p){
         System.out.println("=================");
@@ -264,7 +354,7 @@ public class Main {
         System.out.println("(4) Remover Produtos");
         System.out.println("(5) Registrar entrada e saída de estoque");
         System.out.println("(6) Consultar estoque");
-        System.out.println("(7) identificar prudutos abaixo do estoque mínimo");
+        System.out.println("(7) identificar produtos abaixo do estoque mínimo");
         System.out.println("(0) Sair");
         System.out.println("Escolha uma opção: ");
     }
